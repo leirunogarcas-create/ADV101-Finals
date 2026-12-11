@@ -144,24 +144,83 @@ a {
 .text-button:hover {
   color: #c8547c;
 }
-.preview-button {
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  justify-content: center;
-  margin: 28px 0 0 9px;
-  padding: 0 14px;
-  border: 1px solid #d88ba5;
-  border-radius: 11px;
-  background: #fff8fb9c;
-  color: #914660;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.18s ease;
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.preview-button:hover {
-  background: #fff8fb;
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes calendar-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -9px;
+  }
+}
+@keyframes note-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.62;
+    scale: 0.9;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.12;
+  }
+}
+@keyframes glow-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+    scale: 0.96;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.04;
+  }
+}
+@keyframes check-pop {
+  0% {
+    scale: 0.8;
+  }
+  65% {
+    scale: 1.16;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes selected-day {
+  from {
+    scale: 0.94;
+  }
+  to {
+    scale: 1;
+  }
 }
 
 /* Landing */
@@ -221,6 +280,7 @@ a {
   z-index: 1;
   max-width: 490px;
   padding: 8px 0;
+  animation: rise-in 0.65s both;
 }
 .hero-kicker {
   display: inline-flex;
@@ -267,6 +327,18 @@ a {
   cursor: pointer;
   transition: 0.18s ease;
 }
+.hero-button svg,
+.primary-button svg {
+  transition: transform 0.18s ease;
+}
+.hero-button:hover svg,
+.primary-button:hover svg {
+  transform: translateX(3px);
+}
+.hero-button:active,
+.primary-button:active {
+  transform: translateY(1px) scale(0.98);
+}
 .hero-note {
   display: flex;
   align-items: center;
@@ -285,6 +357,7 @@ a {
   display: grid;
   min-height: 370px;
   place-items: center;
+  animation: fade-in 0.9s 0.12s both;
 }
 .art-glow {
   position: absolute;
@@ -293,6 +366,7 @@ a {
   border-radius: 50%;
   background: #ffebf58a;
   filter: blur(2px);
+  animation: glow-breathe 5s ease-in-out infinite;
 }
 .calendar-illustration {
   position: relative;
@@ -306,6 +380,7 @@ a {
   box-shadow:
     0 19px 30px #a84a6830,
     inset 0 0 0 6px #fff;
+  animation: calendar-float 5s 0.3s ease-in-out infinite;
 }
 .calendar-rings {
   position: absolute;
@@ -418,11 +493,13 @@ a {
   top: 56px;
   left: 49px;
   font-size: 32px;
+  animation: sparkle-twinkle 2.8s ease-in-out infinite;
 }
 .sparkle-two {
   right: 38px;
   bottom: 61px;
   font-size: 38px;
+  animation: sparkle-twinkle 3.2s 0.7s ease-in-out infinite;
 }
 .floating-note {
   position: absolute;
@@ -435,6 +512,13 @@ a {
   border-radius: 14px;
   background: #fffdfd;
   box-shadow: 0 9px 22px #ac577319;
+  transition:
+    box-shadow 0.2s ease,
+    scale 0.2s ease;
+}
+.floating-note:hover {
+  scale: 1.03;
+  box-shadow: 0 13px 25px #ac577326;
 }
 .floating-note > span:first-child {
   font-size: 20px;
@@ -455,11 +539,13 @@ a {
   top: 67px;
   left: -9px;
   transform: rotate(-4deg);
+  animation: note-float 4.2s 0.4s ease-in-out infinite;
 }
 .note-right {
   right: -7px;
   bottom: 57px;
   transform: rotate(3deg);
+  animation: note-float 4.8s 1s ease-in-out infinite;
 }
 .note-check {
   display: grid;
@@ -498,6 +584,22 @@ a {
   border-radius: 17px;
   background: #fff;
   box-shadow: 0 5px 20px #81506e08;
+  animation: rise-in 0.55s both;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    translate 0.2s ease;
+}
+.benefit-card:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.benefit-card:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.benefit-card:hover {
+  translate: 0 -4px;
+  border-color: #e9c5d3;
+  box-shadow: 0 12px 26px #81506e12;
 }
 .benefit-icon {
   display: grid;
@@ -949,16 +1051,6 @@ a {
   font-size: 10px;
   font-weight: 650;
 }
-.preview-badge {
-  padding: 7px 9px;
-  border: 1px solid #f1d2de;
-  border-radius: 8px;
-  background: #fff2f6;
-  color: #a64e70;
-  font-size: 8px;
-  font-weight: 750;
-  letter-spacing: 0.65px;
-}
 .topbar-bell {
   position: relative;
 }
@@ -1039,6 +1131,16 @@ a {
   border-radius: 13px;
   background: #fff;
   box-shadow: 0 3px 12px #82536d06;
+  animation: rise-in 0.45s both;
+}
+.stat-card:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.stat-card:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.stat-card:nth-child(4) {
+  animation-delay: 0.15s;
 }
 .stat-progress {
   border-color: #f1d9e3;
@@ -1131,6 +1233,7 @@ a {
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 4px 16px #86526907;
+  animation: rise-in 0.4s both;
 }
 .panel-heading {
   display: flex;
@@ -1173,6 +1276,16 @@ a {
   gap: 10px;
   padding: 12px 2px;
   border-top: 1px solid #f4edf1;
+  animation: rise-in 0.35s both;
+}
+.habit-row:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.habit-row:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.habit-row:nth-child(4) {
+  animation-delay: 0.12s;
 }
 .completion-button {
   display: grid;
@@ -1197,6 +1310,7 @@ a {
 .completion-button.completion-checked {
   border-color: #dd7094;
   background: #dd7094;
+  animation: check-pop 0.28s ease-out;
 }
 .habit-icon {
   display: grid;
@@ -1376,6 +1490,16 @@ a {
   background: transparent;
   color: #a28e9f;
   cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+.week-day:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+.week-day:active:not(:disabled) {
+  transform: scale(0.94);
 }
 .week-day:disabled {
   cursor: default;
@@ -1402,6 +1526,7 @@ a {
 .week-day-selected {
   border-color: #f0cbd8;
   background: #fff3f7;
+  animation: selected-day 0.2s ease-out;
 }
 .week-day-selected b {
   color: #bd5b7e;
@@ -2130,5 +2255,14 @@ a {
   }
   .goal-progress {
     width: 108px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -1,6 +1,7 @@
-import { loadEnvConfig } from "@next/env";
+import nextEnv from "@next/env";
 import mysql from "mysql2/promise";
 
+const { loadEnvConfig } = nextEnv;
 loadEnvConfig(process.cwd());
 
 if (!process.env.DATABASE_URL) {

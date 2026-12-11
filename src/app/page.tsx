@@ -63,110 +63,6 @@ type HabitInput = {
   categoryId: number | null;
 };
 
-const demoCategories: Category[] = [
-  { id: 1, name: "Health" },
-  { id: 2, name: "Fitness" },
-  { id: 3, name: "Productivity" },
-  { id: 4, name: "Personal Development" },
-];
-
-const demoHabitTemplates: Habit[] = [
-  {
-    id: 1,
-    name: "Drink a glass of water",
-    description: "A refreshing start to the day",
-    frequency: "Daily",
-    target: 7,
-    categoryId: 1,
-    category: "Health",
-    completed: false,
-    weekCount: 6,
-  },
-  {
-    id: 2,
-    name: "Take a short walk",
-    description: "A little fresh air goes a long way",
-    frequency: "Daily",
-    target: 5,
-    categoryId: 2,
-    category: "Fitness",
-    completed: false,
-    weekCount: 4,
-  },
-  {
-    id: 3,
-    name: "Read for 15 minutes",
-    description: "A quiet moment with a good book",
-    frequency: "Daily",
-    target: 5,
-    categoryId: 3,
-    category: "Productivity",
-    completed: false,
-    weekCount: 3,
-  },
-  {
-    id: 4,
-    name: "Write down one thing you're grateful for",
-    description: "End the day with a little gratitude",
-    frequency: "Daily",
-    target: 4,
-    categoryId: 4,
-    category: "Personal Development",
-    completed: false,
-    weekCount: 3,
-  },
-];
-
-function createDemoLogs(endDate: string, habits: Habit[]): Log[] {
-  const completionPattern = [
-    [0, 1, 2, 3, 4, 5, 6],
-    [0, 1, 3, 5],
-    [1, 2, 4],
-    [0, 3, 6],
-  ];
-
-  return pastDays(endDate, 21).flatMap((date, index) => {
-    const daysAgo = 20 - index;
-    return habits
-      .filter((_, habitIndex) => {
-        const pattern =
-          completionPattern[habitIndex % completionPattern.length];
-        return pattern.includes(daysAgo % 7);
-      })
-      .map((habit) => ({
-        completedOn: date,
-        habitName: habit.name,
-        category: habit.category,
-      }));
-  });
-}
-
-function createGuestDashboard(
-  date: string,
-  habits: Habit[],
-  logs: Log[],
-): { habits: Habit[]; days: DayCount[] } {
-  const week = pastDays(date, 7);
-  return {
-    habits: habits.map((habit) => ({
-      ...habit,
-      completed: logs.some(
-        (log) => log.completedOn === date && log.habitName === habit.name,
-      ),
-      weekCount: logs.filter(
-        (log) =>
-          log.completedOn >= week[0] &&
-          log.completedOn <= date &&
-          log.habitName === habit.name,
-      ).length,
-    })),
-    days: week.map((completedOn) => ({
-      completedOn,
-      count: logs.filter((log) => log.completedOn === completedOn).length,
-    })),
-  };
-}
-
 const navigation: { name: Tab; icon: typeof Heart }[] = [
   { name: "Habits", icon: Heart },
   { name: "Goals", icon: Target },
@@ -390,10 +286,8 @@ function AuthDialog({
 
 function LandingPage({
   onAuth,
-  onExplore,
 }: {
   onAuth: (mode: "login" | "register") => void;
-  onExplore: () => void;
 }) {
   return (
     <main className="landing-page">
@@ -407,9 +301,6 @@ function LandingPage({
         <nav className="landing-links" aria-label="Main navigation">
           <a href="#benefits">Benefits</a>
           <a href="#about">About</a>
-          <button className="text-button" onClick={onExplore}>
-            Explore app
-          </button>
           <button className="text-button" onClick={() => onAuth("login")}>
             Sign in
           </button>
@@ -431,9 +322,6 @@ function LandingPage({
           </p>
           <button className="hero-button" onClick={() => onAuth("register")}>
             Start your journey <ArrowRight size={17} />
-          </button>
-          <button className="preview-button" onClick={onExplore}>
-            Explore without an account
           </button>
           <div className="hero-note">
             <CheckCircle2 size={16} /> Your progress, one day at a time
@@ -721,7 +609,6 @@ function ProgressChart({
 
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
-  const [isGuest, setIsGuest] = useState(false);
   const [booting, setBooting] = useState(true);
   const [modalMode, setModalMode] = useState<"login" | "register" | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
@@ -796,28 +683,6 @@ export default function Home() {
     );
   });
 
-  function exploreDemo() {
-    const currentDate = dateKey(new Date());
-    const sampleHabits = demoHabitTemplates.map((habit) => ({ ...habit }));
-    const sampleLogs = createDemoLogs(currentDate, sampleHabits);
-    const dashboard = createGuestDashboard(
-      currentDate,
-      sampleHabits,
-      sampleLogs,
-    );
-
-    setTodayKey(currentDate);
-    setSelectedDate(currentDate);
-    setIsGuest(true);
-    setUser({ id: 0, name: "Guest", email: "" });
-    setCategories(demoCategories);
-    setHabits(dashboard.habits);
-    setLogs(sampleLogs);
-    setDays(dashboard.days);
-    setActiveTab("Habits");
-    setNotice("");
-  }
-
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAuthBusy(true);
@@ -836,7 +701,6 @@ export default function Home() {
           }),
         },
       );
-      setIsGuest(false);
       setUser(account);
       setModalMode(null);
       await loadDashboard(selectedDate);
@@ -867,54 +731,6 @@ export default function Home() {
         : null,
     };
     try {
-      if (isGuest) {
-        const existingHabit = habits.find(
-          (habit) => habit.id === habitDialog?.id,
-        );
-        const category =
-          categories.find((item) => item.id === input.categoryId)?.name ?? null;
-        const savedHabit: Habit = {
-          ...input,
-          id:
-            habitDialog?.id ??
-            Math.max(0, ...habits.map((habit) => habit.id)) + 1,
-          category,
-          completed: existingHabit?.completed ?? false,
-          weekCount: existingHabit?.weekCount ?? 0,
-        };
-        const nextHabits = existingHabit
-          ? habits.map((habit) =>
-              habit.id === existingHabit.id ? savedHabit : habit,
-            )
-          : [...habits, savedHabit];
-        const nextLogs = existingHabit
-          ? logs.map((log) =>
-              log.habitName === existingHabit.name
-                ? {
-                    ...log,
-                    habitName: savedHabit.name,
-                    category: savedHabit.category,
-                  }
-                : log,
-            )
-          : logs;
-        const dashboard = createGuestDashboard(
-          selectedDate,
-          nextHabits,
-          nextLogs,
-        );
-        setHabits(dashboard.habits);
-        setLogs(nextLogs);
-        setDays(dashboard.days);
-        setHabitDialog(undefined);
-        setNotice(
-          existingHabit
-            ? "Your habit has been updated."
-            : "Your new habit is ready.",
-        );
-        return;
-      }
-
       await api(
         habitDialog?.id ? `/api/habits/${habitDialog.id}` : "/api/habits",
         {
@@ -940,34 +756,6 @@ export default function Home() {
 
   async function toggleHabit(habit: Habit) {
     try {
-      if (isGuest) {
-        const isCompleted = Boolean(habit.completed);
-        const nextLogs = isCompleted
-          ? logs.filter(
-              (log) =>
-                log.completedOn !== selectedDate ||
-                log.habitName !== habit.name,
-            )
-          : [
-              {
-                completedOn: selectedDate,
-                habitName: habit.name,
-                category: habit.category,
-              },
-              ...logs,
-            ];
-        const dashboard = createGuestDashboard(selectedDate, habits, nextLogs);
-        setHabits(dashboard.habits);
-        setLogs(nextLogs);
-        setDays(dashboard.days);
-        setNotice(
-          isCompleted
-            ? "Completion removed from your log."
-            : "A little win, logged!",
-        );
-        return;
-      }
-
       await api(`/api/habits/${habit.id}`, {
         method: "POST",
         body: JSON.stringify({
@@ -992,21 +780,6 @@ export default function Home() {
     if (!window.confirm(`Delete "${habit.name}" and its completion history?`))
       return;
     try {
-      if (isGuest) {
-        const nextHabits = habits.filter((item) => item.id !== habit.id);
-        const nextLogs = logs.filter((log) => log.habitName !== habit.name);
-        const dashboard = createGuestDashboard(
-          selectedDate,
-          nextHabits,
-          nextLogs,
-        );
-        setHabits(dashboard.habits);
-        setLogs(nextLogs);
-        setDays(dashboard.days);
-        setNotice("Habit and its logs deleted.");
-        return;
-      }
-
       await api(`/api/habits/${habit.id}`, { method: "DELETE" });
       await loadDashboard(selectedDate);
       setNotice("Habit and its logs deleted.");
@@ -1019,18 +792,6 @@ export default function Home() {
 
   async function signOut() {
     try {
-      if (isGuest) {
-        setIsGuest(false);
-        setUser(null);
-        setHabits([]);
-        setCategories([]);
-        setLogs([]);
-        setDays([]);
-        setNotice("");
-        setActiveTab("Habits");
-        return;
-      }
-
       await api("/api/auth/logout", { method: "POST" });
       setUser(null);
       setHabits([]);
@@ -1044,13 +805,6 @@ export default function Home() {
   async function changeDate(date: string) {
     if (date > dateKey(new Date())) return;
     setSelectedDate(date);
-    if (isGuest) {
-      const dashboard = createGuestDashboard(date, habits, logs);
-      setHabits(dashboard.habits);
-      setDays(dashboard.days);
-      return;
-    }
-
     try {
       await loadDashboard(date);
     } catch (error) {
@@ -1079,7 +833,6 @@ export default function Home() {
             setAuthError("");
             setModalMode(mode);
           }}
-          onExplore={exploreDemo}
         />
         {notice && (
           <div className="toast toast-error" role="status">
@@ -1204,13 +957,9 @@ export default function Home() {
             )}
           </label>
           <div className="topbar-actions">
-            {isGuest ? (
-              <span className="preview-badge">PREVIEW MODE</span>
-            ) : (
-              <span className="topbar-date">
-                {formatDay(todayKey, { month: "short", day: "numeric" })}
-              </span>
-            )}
+            <span className="topbar-date">
+              {formatDay(todayKey, { month: "short", day: "numeric" })}
+            </span>
             <button
               className="icon-button topbar-bell"
               onClick={() => setActiveTab("Notifications")}

@@ -30,7 +30,7 @@ A responsive Next.js habit tracker based on the supplied proposal and mockup. It
    npm.cmd run dev
    ```
 
-Choose **Explore without an account** on the landing page to preview every dashboard section with sample data. Preview edits and check-ins are temporary and reset when you refresh. Create an account to save habits in MySQL. Each habit has a name, optional description, frequency, weekly target, and category. Select a date in the week view to review or update that day's completion log.
+Create an account to save habits in MySQL. Each habit has a name, optional description, frequency, weekly target, and category. Select a date in the week view to review or update that day's completion log.
 
 ## Verification
 
